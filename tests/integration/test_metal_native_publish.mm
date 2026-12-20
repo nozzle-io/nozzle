@@ -307,7 +307,14 @@ TEST_CASE("Metal lookup uses sender-recorded native format", "[metal][native_pub
 		REQUIRE([src iosurface] != nil);
 
 		IOSurfaceID source_id = IOSurfaceGetID([src iosurface]);
+		auto no_device = nozzle::metal::lookup_iosurface_texture(
+			nullptr, static_cast<uint32_t>(source_id), kTestW, kTestH,
+			static_cast<uint32_t>(nozzle::texture_format::bgra8_unorm));
+		REQUIRE_FALSE(no_device.ok());
+		REQUIRE(no_device.error().code == nozzle::ErrorCode::InvalidArgument);
+
 		auto lookup_result = nozzle::metal::lookup_iosurface_texture(
+			(__bridge void *)device,
 			static_cast<uint32_t>(source_id),
 			kTestW,
 			kTestH,
@@ -650,6 +657,7 @@ TEST_CASE("Metal lookup: ambiguous IOSurface aliases require native Metal metada
 		IOSurfaceID source_id = texture_iosurface_id(src);
 
 		auto missing_native = nozzle::metal::lookup_iosurface_texture(
+			(__bridge void *)device,
 			static_cast<uint32_t>(source_id),
 			kTestW,
 			kTestH,
@@ -662,6 +670,7 @@ TEST_CASE("Metal lookup: ambiguous IOSurface aliases require native Metal metada
 		REQUIRE(missing_native.error().code == nozzle::ErrorCode::UnsupportedFormat);
 
 		auto invalid_native = nozzle::metal::lookup_iosurface_texture(
+			(__bridge void *)device,
 			static_cast<uint32_t>(source_id),
 			kTestW,
 			kTestH,
@@ -674,6 +683,7 @@ TEST_CASE("Metal lookup: ambiguous IOSurface aliases require native Metal metada
 		REQUIRE(invalid_native.error().code == nozzle::ErrorCode::UnsupportedFormat);
 
 		auto wrong_alias_native = nozzle::metal::lookup_iosurface_texture(
+			(__bridge void *)device,
 			static_cast<uint32_t>(source_id),
 			kTestW,
 			kTestH,
@@ -686,6 +696,7 @@ TEST_CASE("Metal lookup: ambiguous IOSurface aliases require native Metal metada
 		REQUIRE(wrong_alias_native.error().code == nozzle::ErrorCode::UnsupportedFormat);
 
 		auto valid_native = nozzle::metal::lookup_iosurface_texture(
+			(__bridge void *)device,
 			static_cast<uint32_t>(source_id),
 			kTestW,
 			kTestH,

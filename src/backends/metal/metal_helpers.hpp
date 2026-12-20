@@ -43,6 +43,7 @@ bool iosurface_format_accepts_mtl(uint32_t iosurface_fourcc, uint32_t mtl_format
 bool iosurface_format_requires_native_mtl(uint32_t iosurface_fourcc);
 
 Result<texture> lookup_iosurface_texture(
+    void *mtl_device_ptr,
     uint32_t iosurface_id,
     uint32_t width,
     uint32_t height,

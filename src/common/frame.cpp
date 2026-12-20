@@ -76,7 +76,9 @@ Result<void> frame::copy_to_native_texture(void *native_texture, uint32_t width,
     }
 
     auto *dev_ptr = detail::backend::get_default_device();
-    return detail::backend::blit_textures(dev_ptr, src_native, native_texture, width, height);
+    auto result = detail::backend::blit_textures(dev_ptr, src_native, native_texture, width, height);
+    detail::backend::release_device(dev_ptr);
+    return result;
 }
 
 #if NOZZLE_HAS_D3D11
