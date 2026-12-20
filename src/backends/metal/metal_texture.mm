@@ -367,6 +367,7 @@ surface_handle get_io_surface(const texture &tex) {
 namespace nozzle::metal {
 
 Result<texture> lookup_iosurface_texture(
+    void *mtl_device_ptr,
     uint32_t iosurface_id,
     uint32_t width,
     uint32_t height,
@@ -377,18 +378,17 @@ Result<texture> lookup_iosurface_texture(
     uint32_t native_format_value
 ) {
     @autoreleasepool {
+        id<MTLDevice> device = NOZZLE_BRIDGE_GET(id<MTLDevice>, mtl_device_ptr);
+        if (!device) {
+            return Error{ErrorCode::InvalidArgument, "Metal device is null"};
+        }
+
         IOSurfaceRef surface = IOSurfaceLookup(iosurface_id);
         if (!surface) {
             return Error{
                 ErrorCode::ResourceCreationFailed,
                 "Failed to lookup IOSurface by ID"
             };
-        }
-
-        id<MTLDevice> device = NOZZLE_BRIDGE_GET(id<MTLDevice>, get_default_mtl_device());
-        if (!device) {
-            CFRelease(surface);
-            return Error{ErrorCode::BackendError, "No default Metal device"};
         }
 
         OSType surface_fourcc = IOSurfaceGetPixelFormat(surface);
